@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yiwu Cost">
+<meta name="theme-color" content="#1a1a17">
+<meta name="format-detection" content="telephone=no">
+<title>Yiwu Landed Cost</title>
+<style>
+  :root{
+    --ink:#15140f; --paper:#f6f2e9; --line:#ded6c4;
+    --jade:#1f7a5c; --jade-deep:#0f5740; --vermilion:#c43c26;
+    --gold:#bb8b38; --muted:#857d70; --card:#fffdf8;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Trebuchet MS',system-ui,sans-serif;
+    background:var(--paper); color:var(--ink); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:
+      calc(env(safe-area-inset-top) + 14px)
+      calc(env(safe-area-inset-right) + 16px)
+      calc(env(safe-area-inset-bottom) + 28px)
+      calc(env(safe-area-inset-left) + 16px);
+    max-width:720px; margin:0 auto;
+  }
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double var(--ink);padding-bottom:14px;margin-bottom:18px;gap:12px}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--vermilion);font-weight:700}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.6px;margin:3px 0}
+  .route{font-size:12px;color:var(--muted)}
+  .route b{color:var(--jade-deep)}
+  .reset{
+    flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.5px;
+    background:none;border:1px solid var(--line);color:var(--muted);
+    padding:8px 12px;border-radius:999px;cursor:pointer;
+  }
+  .reset:active{background:var(--ink);color:var(--paper)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .panel-title{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--jade-deep);
+    font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:9px;
+  }
+  .panel-title::before{
+    content:attr(data-n);background:var(--jade);color:#fff;min-width:22px;height:22px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto;padding:0 4px;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  label{font-size:12px;color:var(--muted);font-weight:700}
+  label .hint{font-weight:400;color:var(--gold)}
+  input{
+    font-family:inherit;font-size:17px;font-weight:600;padding:13px 12px;border:1px solid var(--line);
+    border-radius:11px;background:#fff;color:var(--ink);width:100%;min-height:48px;
+    transition:border-color .12s,box-shadow .12s;
+  }
+  input::placeholder{color:#c4bcab;font-weight:400}
+  input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(31,122,92,.16)}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .result{border-radius:var(--r);padding:18px 16px;text-align:center;position:relative;overflow:hidden}
+  .result.r40{background:var(--ink);color:var(--paper)}
+  .result.r20{background:var(--jade-deep);color:#eafff7}
+  .result .tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+  .r40 .tag{color:var(--gold)} .r20 .tag{color:#ffe6a8}
+  .result .cap{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-top:9px}
+  .r40 .cap{color:#9b9388} .r20 .cap{color:#a9d8c7}
+  .result .big{font-size:30px;font-weight:800;letter-spacing:-1px;margin:3px 0;line-height:1.06;font-variant-numeric:tabular-nums}
+  .result .big small{font-size:14px;font-weight:700}
+  .r40 .big small{color:var(--gold)} .r20 .big small{color:#ffe6a8}
+  .result .sub{font-size:12px;margin-top:7px;font-variant-numeric:tabular-nums}
+  .r40 .sub{color:#9b9388} .r20 .sub{color:#a9d8c7}
+  .result .sub b{color:#fff}
+  .result .empty{display:block;font-size:13px;font-weight:700;padding:13px 0}
+  .r20 .empty{color:#ffe6a8}
+
+  .twocol{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px 6px;font-size:14px;font-variant-numeric:tabular-nums}
+  .twocol .h{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:right;font-weight:700}
+  .twocol .h:first-child{text-align:left}
+  .twocol .lbl{color:var(--ink)}
+  .twocol .num{text-align:right;font-weight:700;color:var(--jade-deep)}
+  .twocol .div{grid-column:1/-1;border-top:1px solid var(--line);margin:2px 0}
+
+  details{margin-bottom:14px}
+  summary{
+    cursor:pointer;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--vermilion);font-weight:700;padding:10px 0;list-style:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸ ';display:inline-block;transition:transform .15s}
+  details[open] summary::before{content:'▾ '}
+  small.note{display:block;color:var(--muted);font-size:11.5px;margin-top:9px;line-height:1.45}
+  .ratebar{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .fillme{font-size:11px;color:var(--vermilion);font-weight:700;margin-top:8px;line-height:1.4}
+  .saved{font-size:11px;color:var(--jade);font-weight:700;text-align:center;margin-top:6px;opacity:0;transition:opacity .3s}
+  .saved.show{opacity:1}
+  @media(max-width:520px){
+    .grid{grid-template-columns:1fr}
+    h1{font-size:20px}
+    .cards{grid-template-columns:1fr 1fr}
+    .result .big{font-size:26px}
+  }
+  @media(max-width:360px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">Bear Mart · Import Costing</div>
+    <h1>Yiwu Landed Cost</h1>
+    <div class="route">义乌 <b>Yiwu</b> → <b>Laem Chabang</b> → <b>Three Pagodas</b> → <b>Mawlamyine</b></div>
+  </div>
+  <button class="reset" id="reset">Reset</button>
+</header>
+
+<!-- PRODUCT INPUT -->
+<div class="panel">
+  <div class="panel-title" data-n="✎">Your Product</div>
+  <div class="grid">
+    <div class="field full">
+      <label>1 pc Price <span class="hint">(RMB / Yuan)</span></label>
+      <input type="number" id="price" inputmode="decimal" value="5" step="0.1">
+    </div>
+    <div class="field">
+      <label>Box Qty <span class="hint">(pcs per box)</span></label>
+      <input type="number" id="qty" inputmode="numeric" value="100" step="1">
+    </div>
+    <div class="field">
+      <label>Box CBM <span class="hint">(m³ per box)</span></label>
+      <input type="number" id="cbm" inputmode="decimal" value="0.05" step="0.001">
+    </div>
+  </div>
+</div>
+
+<!-- TWO RESULT CARDS -->
+<div class="cards">
+  <div class="result r20">
+    <div class="tag">20 ft</div>
+    <div class="cap">Landed / piece</div>
+    <div class="big" id="r20">–</div>
+    <div class="sub" id="sub20">Per box: <b>–</b></div>
+  </div>
+  <div class="result r40">
+    <div class="tag">40 ft</div>
+    <div class="cap">Landed / piece</div>
+    <div class="big" id="r40">–</div>
+    <div class="sub" id="sub40">Per box: <b>–</b></div>
+  </div>
+</div>
+
+<!-- BREAKDOWN -->
+<div class="panel">
+  <div class="panel-title" data-n="∑">Per-piece breakdown (MMK)</div>
+  <div class="twocol">
+    <div class="h">&nbsp;</div><div class="h">20 ft</div><div class="h">40 ft</div>
+    <div class="div"></div>
+    <div class="lbl">Product cost</div><div class="num" id="g20">–</div><div class="num" id="g40">–</div>
+    <div class="lbl">Freight share</div><div class="num" id="f20">–</div><div class="num" id="f40">–</div>
+    <div class="div"></div>
+    <div class="lbl"><b>Landed / pc</b></div><div class="num" id="t20">–</div><div class="num" id="t40">–</div>
+  </div>
+  <small class="note">Freight per piece = total container cost ÷ container CBM × the CBM each piece occupies. Product cost is identical for both; only the freight share differs. Weight ignored.</small>
+</div>
+
+<!-- CONFIG -->
+<details open>
+  <summary>Configurable settings — costs &amp; exchange rates</summary>
+
+  <div class="panel" style="margin-top:10px">
+    <div class="panel-title" data-n="40">40 ft Container &amp; Freight</div>
+    <div class="grid">
+      <div class="field"><label>40ft usable CBM</label>
+        <input type="number" id="cont40" inputmode="decimal" value="68" step="0.5"></div>
+      <div class="field"><label>Yiwu → Laem Chabang <span class="hint">(USD)</span></label>
+        <input type="number" id="sea40" inputmode="numeric" value="2600" step="50"></div>
+      <div class="field"><label>Laem Chabang → Border <span class="hint">(THB)</span></label>
+        <input type="number" id="thai40" inputmode="numeric" value="100000" step="1000"></div>
+      <div class="field"><label>Border Crossing <span class="hint">(THB)</span></label>
+        <input type="number" id="border40" inputmode="numeric" value="30000" step="1000"></div>
+      <div class="field full"><label>Border → Mawlamyine Warehouse <span class="hint">(MMK)</span></label>
+        <input type="number" id="truck40" inputmode="numeric" value="25000000" step="100000"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title" data-n="20">20 ft Container &amp; Freight</div>
+    <div class="grid">
+      <div class="field"><label>20ft usable CBM</label>
+        <input type="number" id="cont20" inputmode="decimal" value="30" step="0.5"></div>
+      <div class="field"><label>Yiwu → Laem Chabang <span class="hint">(USD)</span></label>
+        <input type="number" id="sea20" inputmode="numeric" value="" step="50" placeholder="—"></div>
+      <div class="field"><label>Laem Chabang → Border <span class="hint">(THB)</span></label>
+        <input type="number" id="thai20" inputmode="numeric" value="" step="1000" placeholder="—"></div>
+      <div class="field"><label>Border Crossing <span class="hint">(THB)</span></label>
+        <input type="number" id="border20" inputmode="numeric" value="" step="1000" placeholder="—"></div>
+      <div class="field full"><label>Border → Mawlamyine Warehouse <span class="hint">(MMK)</span></label>
+        <input type="number" id="truck20" inputmode="numeric" value="" step="100000" placeholder="—"></div>
+    </div>
+    <div class="fillme">↑ Fill these once you get your 20ft quotes. Until then the 20ft card stays empty.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title" data-n="¤">Exchange Rates</div>
+    <div class="grid">
+      <div class="field"><label>1 THB → MMK</label>
+        <input type="number" id="thbmmk" inputmode="decimal" value="131" step="0.1"></div>
+      <div class="field"><label>1 USD → THB</label>
+        <input type="number" id="usdthb" inputmode="decimal" value="32.9" step="0.1"></div>
+      <div class="field"><label>1 RMB → THB</label>
+        <input type="number" id="rmbthb" inputmode="decimal" value="4.98" step="0.01"></div>
+    </div>
+    <div class="ratebar" id="rateOut"></div>
+  </div>
+  <div class="saved" id="saved">✓ Settings saved on this device</div>
+</details>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n,dp=0)=> isFinite(n) ? n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}) : '–';
+const KEY = 'yiwuCalc.v3';
+const ALL = ['price','qty','cbm','cont40','sea40','thai40','border40','truck40',
+             'cont20','sea20','thai20','border20','truck20','thbmmk','usdthb','rmbthb'];
+
+function calc(){
+  const thbmmk=+$('thbmmk').value||0, usdthb=+$('usdthb').value||0, rmbthb=+$('rmbthb').value||0;
+  const usdmmk=usdthb*thbmmk, rmbmmk=rmbthb*thbmmk;
+
+  const price=+$('price').value||0, qty=+$('qty').value||0, boxCbm=+$('cbm').value||0;
+  const cbmPc = qty>0 ? boxCbm/qty : 0;
+  const goodsMMK = price*rmbmmk;
+
+  function container(contId,seaId,thaiId,borderId,truckId){
+    const contCbm=+$(contId).value||0;
+    const s=$(seaId).value,t=$(thaiId).value,b=$(borderId).value,tr=$(truckId).value;
+    const anySet=[s,t,b,tr].some(v=>v!==''&&v!=null);
+    const totMMK=(+s||0)*usdmmk+(+t||0)*thbmmk+(+b||0)*thbmmk+(+tr||0);
+    const perCbm=contCbm>0?totMMK/contCbm:0;
+    const freightMMK=cbmPc*perCbm;
+    return {anySet,freightMMK,landedMMK:goodsMMK+freightMMK,totMMK,perCbm};
+  }
+
+  const c40=container('cont40','sea40','thai40','border40','truck40');
+  const c20=container('cont20','sea20','thai20','border20','truck20');
+
+  $('r40').innerHTML=fmt(c40.landedMMK,0)+' <small>MMK</small>';
+  $('sub40').innerHTML='Per box: <b>'+fmt(c40.landedMMK*qty,0)+'</b>';
+  $('g40').textContent=fmt(goodsMMK,0); $('f40').textContent=fmt(c40.freightMMK,0); $('t40').textContent=fmt(c40.landedMMK,0);
+
+  if(c20.anySet){
+    $('r20').innerHTML=fmt(c20.landedMMK,0)+' <small>MMK</small>';
+    $('sub20').innerHTML='Per box: <b>'+fmt(c20.landedMMK*qty,0)+'</b>';
+    $('f20').textContent=fmt(c20.freightMMK,0); $('t20').textContent=fmt(c20.landedMMK,0);
+  }else{
+    $('r20').innerHTML='<span class="empty">enter 20ft fees ↓</span>';
+    $('sub20').innerHTML='Per box: <b>–</b>';
+    $('f20').textContent='–'; $('t20').textContent='–';
+  }
+  $('g20').textContent=fmt(goodsMMK,0);
+
+  $('rateOut').innerHTML=
+    `1 USD = ${fmt(usdmmk,0)} MMK &nbsp;·&nbsp; 1 RMB = ${fmt(rmbmmk,1)} MMK<br>`+
+    `40ft freight total = <b>${fmt(c40.totMMK,0)} MMK</b> (${fmt(c40.perCbm,0)} MMK/m³)`;
+}
+
+/* persistence — works when opened in Safari / Documents app */
+let savedTimer;
+function save(){
+  try{
+    const o={}; ALL.forEach(k=>o[k]=$(k).value);
+    localStorage.setItem(KEY,JSON.stringify(o));
+    const s=$('saved'); s.classList.add('show');
+    clearTimeout(savedTimer); savedTimer=setTimeout(()=>s.classList.remove('show'),1200);
+  }catch(e){/* file:// may block storage — ignore gracefully */}
+}
+function load(){
+  try{
+    const o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(o) ALL.forEach(k=>{ if(o[k]!==undefined) $(k).value=o[k]; });
+  }catch(e){}
+}
+
+document.querySelectorAll('input').forEach(i=>{
+  i.addEventListener('input',()=>{calc();save();});
+  i.addEventListener('focus',e=>{ requestAnimationFrame(()=>e.target.select()); }); // tap to overwrite
+});
+$('reset').addEventListener('click',()=>{
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+});
+
+load(); calc();
+</script>
+</body>
+</html>
